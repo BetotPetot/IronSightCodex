@@ -817,7 +817,134 @@ input[type="file"]::file-selector-button:hover {
     text-decoration: underline;
 }
 
+/* ============================= */
+/* Authentication Pages */
+/* ============================= */
 
+.login-section {
+  width: min(100% - 48px, 460px);
+  margin: 64px auto;
+}
+
+.login-card {
+  padding: 36px;
+  background: #161e2a;
+  border: 1px solid #263244;
+  border-left: 4px solid #00f080;
+}
+
+.login-card h2 {
+  margin: 0 0 10px;
+  font-size: 28px;
+}
+
+.login-card > p:first-of-type {
+  margin: 0 0 28px;
+  color: #8292a8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.login-card .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-card label {
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 13px 14px;
+  box-sizing: border-box;
+  border: 1px solid #263244;
+  border-radius: 0;
+  background: #0d1117;
+  color: #e6edf3;
+  outline: none;
+}
+
+.login-card input:focus {
+  border-color: #00f080;
+  box-shadow: 0 0 0 2px rgba(0, 240, 128, 0.1);
+}
+
+.login-card button {
+  padding: 13px 20px;
+  border: 1px solid #00f080;
+  background: #00f080;
+  color: #0d1117;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.login-card button:hover {
+  background: #0d1117;
+  color: #00f080;
+}
+
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-card > p:last-child {
+  margin: 24px 0 0;
+  color: #a8b6c9;
+  font-size: 14px;
+}
+
+.login-card a {
+  color: #00f080;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-card a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+@media (max-width: 500px) {
+  .login-section {
+    margin: 36px auto;
+  }
+
+  .login-card {
+    padding: 24px;
+  }
+}
+
+/* Logout Button */
+
+.site-nav .nav-logout {
+  padding: 14px 18px;
+  border: 1px solid #ff565f;
+  background: transparent;
+  color: #ff737b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.site-nav .nav-logout:hover {
+  background: #ff565f;
+  color: #ffffff;
+}
 
 
 
