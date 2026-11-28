@@ -59,3 +59,17 @@ Content-Type: application/json
   "image": "",
   "isFeatured": false
 }
+
+### POST dengan JWT
+POST http://localhost:3000/collections
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoidGVzdHVzZXJAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTU4MzQyNjUsImV4cCI6MTc5NTkyMDY2NX0.vzbarNPrOrdkON71nWDY1Ae2WWtkKqXIqWpenbI_fpY
+
+{
+  "name": "Springfield M1903",
+  "origin": "United States",
+  "category": "Rifle",
+  "description": "A historical bolt-action rifle",
+  "image": "",
+  "isFeatured": false
+}

@@ -1,0 +1,37 @@
+
+### Register
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "testuser@example.com",
+  "password": "Password123"
+}
+
+###
+
+### Login
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "Password123"
+}
+
+### Post Without Header Authorization
+POST http://localhost:3000/collections
+Content-Type: application/json
+
+{
+  "name": "Test Collection",
+  "origin": "United States",
+  "category": "Rifle",
+  "description": "Testing protected endpoint",
+  "image": "https://example.com/test.jpg",
+  "isFeatured": false
+}
+
+### Test Helmet Security Headers
+GET http://localhost:3000/collections

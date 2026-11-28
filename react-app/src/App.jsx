@@ -17,6 +17,8 @@ import Toast from './components/Toast'
 import Home from './pages/Home'
 import Archive from './pages/Archive'
 import AddCollectionPage from './pages/AddCollectionPage'
+import Login from './components/Login'
+import Register from './components/Register'
 
 import './App.css'
 
@@ -42,6 +44,13 @@ function CollectionDetailRoute({
   )
 }
 
+function ProtectedRoute({ token, children }) {
+  if (!token) {
+    return <Navigate to="/login" replace />
+  }
+
+  return children
+}
 
 function App() {
   const [collections, setCollections] = useState([])
@@ -49,6 +58,10 @@ function App() {
   const [error, setError] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
+
+  const [token, setToken] = useState(
+    () => sessionStorage.getItem('accessToken') || ''
+  )
 
   useEffect(() => {
     async function fetchCollections() {
@@ -78,6 +91,95 @@ function App() {
 
   const navigate = useNavigate()
 
+  async function handleLogin(credentials) {
+    try {
+      const response = await fetch(
+        'http://localhost:3000/auth/login',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(credentials),
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Login failed.')
+      }
+
+      sessionStorage.setItem('accessToken', data.accessToken)
+      setToken(data.accessToken)
+
+      setToastTitle('LOGIN SUCCESSFUL')
+      setToastMessage('You are now logged in.')
+      setToastVisible(true)
+
+      navigate('/archive')
+
+      return true
+    } catch (error) {
+      alert(error.message)
+      return false
+    }
+  }
+
+
+  async function handleRegister(userData) {
+    try {
+      const response = await fetch(
+        'http://localhost:3000/auth/register',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(userData),
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          Array.isArray(data.message)
+            ? data.message.join(', ')
+            : data.message || 'Registration failed.'
+        )
+      }
+
+      setToastTitle('REGISTRATION SUCCESSFUL')
+      setToastMessage('Your account has been created. Please login.')
+      setToastVisible(true)
+
+      navigate('/login')
+
+      return true
+    } catch (error) {
+      alert(error.message)
+      return false
+    }
+  }
+
+
+  function handleLogout() {
+    sessionStorage.removeItem('accessToken')
+    setToken('')
+
+    navigate('/')
+
+    setToastTitle('LOGOUT SUCCESSFUL')
+    setToastMessage('You have been logged out.')
+    setToastVisible(true)
+  }
+
+  const authHeaders = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  }
+
   const [toastVisible, setToastVisible] = useState(false)
   const [toastTitle, setToastTitle] = useState('')
   const [toastMessage, setToastMessage] = useState('')
@@ -92,9 +194,7 @@ function App() {
         'http://localhost:3000/collections',
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: authHeaders,
           body: JSON.stringify({
             ...newCollection,
             image: newCollection.image || '',
@@ -141,9 +241,7 @@ function App() {
         `http://localhost:3000/collections/${id}`,
         {
           method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: authHeaders,
           body: JSON.stringify({
             ...updatedCollection,
             image: updatedCollection.image || '',
@@ -187,6 +285,9 @@ function App() {
     try {
       const response = await fetch(`http://localhost:3000/collections/${id}`, {
         method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       })
 
       if (!response.ok) {
@@ -215,7 +316,10 @@ function App() {
 
   return (
     <>
-      <Header />
+      <Header
+        isAuthenticated={Boolean(token)}
+        onLogout={handleLogout}
+      />
 
       <Toast
         visible={toastVisible}
@@ -234,42 +338,48 @@ function App() {
             <Route
               path="/"
               element={
-                <>
-                  <Home />
-                  <CollectionStats
-                    collections={collections}
-                  />
-                </>
+                token ? (
+                  <>
+                    <Home />
+                    <CollectionStats collections={collections} />
+                  </>
+                ) : (
+                  <Navigate to="/login" replace />
+                )
               }
             />
 
             <Route
               path="/archive"
               element={
-                <>
-                  <Home />
+                <ProtectedRoute token={token}>
+                  <>
+                    <Home />
 
-                  <CollectionStats
-                    collections={collections}
-                  />
+                    <CollectionStats
+                      collections={collections}
+                    />
 
-                  <Archive
-                    collections={collections}
-                    searchTerm={searchTerm}
-                    setSearchTerm={setSearchTerm}
-                    selectedCategory={selectedCategory}
-                    setSelectedCategory={setSelectedCategory}
-                  />
-                </>
+                    <Archive
+                      collections={collections}
+                      searchTerm={searchTerm}
+                      setSearchTerm={setSearchTerm}
+                      selectedCategory={selectedCategory}
+                      setSelectedCategory={setSelectedCategory}
+                    />
+                  </>
+                </ProtectedRoute>
               }
             />
 
             <Route
               path="/add-collection"
               element={
-                <AddCollectionPage
-                  onAddCollection={handleAddCollection}
-                />
+                <ProtectedRoute token={token}>
+                  <AddCollectionPage
+                    onAddCollection={handleAddCollection}
+                  />
+                </ProtectedRoute>
               }
             />
 
@@ -281,12 +391,24 @@ function App() {
             <Route
               path="/archive/:id"
               element={
-                <CollectionDetailRoute
-                  collections={collections}
-                  onUpdateCollection={handleUpdateCollection}
-                  onDeleteCollection={handleDeleteCollection}
-                />
+                <ProtectedRoute token={token}>
+                  <CollectionDetailRoute
+                    collections={collections}
+                    onUpdateCollection={handleUpdateCollection}
+                    onDeleteCollection={handleDeleteCollection}
+                  />
+                </ProtectedRoute>
               }
+            />
+
+            <Route
+              path="/login"
+              element={<Login onLogin={handleLogin} />}
+            />
+
+            <Route
+              path="/register"
+              element={<Register onRegister={handleRegister} />}
             />
           </Routes>
         )}
