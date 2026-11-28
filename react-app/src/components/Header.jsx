@@ -1,7 +1,7 @@
 
 import { NavLink } from 'react-router-dom'
 
-function Header() {
+function Header({ isAuthenticated, onLogout }) {
     return (
         <header className="site-header">
             <div className="brand">
@@ -13,19 +13,25 @@ function Header() {
                 </div>
             </div>
 
-            <nav className="site-nav">
-                <NavLink to="/" end>
-                    HOME
-                </NavLink>
+            {isAuthenticated && (
+                <nav className="site-nav">
+                    <NavLink to="/" end>
+                        HOME
+                    </NavLink>
 
-                <NavLink to="/archive">
-                    ARCHIVE
-                </NavLink>
+                    <NavLink to="/archive" end>
+                        ARCHIVE
+                    </NavLink>
 
-                <NavLink to="/add-collection">
-                    ADD COLLECTION
-                </NavLink>
-            </nav>
+                    <NavLink to="/add-collection" end>
+                        ADD COLLECTION
+                    </NavLink>
+
+                    <button className="nav-logout" onClick={onLogout}>
+                        LOGOUT
+                    </button>
+                </nav>
+            )}
         </header>
     )
 }
