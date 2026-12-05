@@ -1,6 +1,9 @@
 
+import useDebounce from '../hooks/useDebounce'
 import CollectionCard from '../components/CollectionCard'
 import EmptyState from '../components/EmptyState'
+
+import { filterCollections } from '../utils/filterCollections'
 
 function Archive({
     collections,
@@ -9,19 +12,13 @@ function Archive({
     selectedCategory,
     setSelectedCategory,
 }) {
-    const filteredCollections = collections.filter((item) => {
-        const searchValue = searchTerm.toLowerCase()
+    const debouncedSearchTerm = useDebounce(searchTerm, 300)
 
-        const matchesSearch =
-            item.name.toLowerCase().includes(searchValue) ||
-            item.origin.toLowerCase().includes(searchValue)
-
-        const matchesCategory =
-            selectedCategory === 'All' ||
-            item.category === selectedCategory
-
-        return matchesSearch && matchesCategory
-    })
+    const filteredCollections = filterCollections(
+        collections,
+        debouncedSearchTerm,
+        selectedCategory
+    )
 
     return (
         <section id="archive" className="collection-section">
