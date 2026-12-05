@@ -1,35 +1,6 @@
 
 import { useEffect, useState } from 'react'
-
-function cleanSnippet(html) {
-    const text = html
-        .replace(/<[^>]*>/g, '')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&nbsp;/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-
-    if (text.length <= 140) {
-        return text
-    }
-
-    const shortened = text.slice(0, 180)
-    const lastSentence = Math.max(
-        shortened.lastIndexOf('. '),
-        shortened.lastIndexOf('? '),
-        shortened.lastIndexOf('! ')
-    )
-
-    if (lastSentence > 80) {
-        return shortened.slice(0, lastSentence + 1)
-    }
-
-    return shortened.slice(0, shortened.lastIndexOf(' ')) + '...'
-}
+import { cleanSnippet } from '../utils/cleanSnippet'
 
 function HistoricalResearch() {
     const [articles, setArticles] = useState([])
@@ -73,8 +44,22 @@ function HistoricalResearch() {
             </div>
 
             {loading && (
-                <div className="research-status">
-                    <p>LOADING HISTORICAL RECORDS...</p>
+                <div className="research-grid skeleton-grid">
+                    {Array.from({ length: 5 }).map((_, index) => (
+                        <article
+                            className="research-card skeleton-card"
+                            key={index}
+                        >
+                            <div className="skeleton skeleton-meta"></div>
+                            <div className="skeleton skeleton-title"></div>
+
+                            <div className="skeleton skeleton-text"></div>
+                            <div className="skeleton skeleton-text"></div>
+                            <div className="skeleton skeleton-text short"></div>
+
+                            <div className="skeleton skeleton-link"></div>
+                        </article>
+                    ))}
                 </div>
             )}
 

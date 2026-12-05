@@ -8,6 +8,7 @@ function CollectionCard({ collection }) {
                     className="card-image"
                     src={collection.image}
                     alt={collection.name}
+                    loading="lazy"
                 />
             )}
 
