@@ -1,0 +1,16 @@
+### Test AI Suggestion without token
+POST http://localhost:3000/ai/suggest
+Content-Type: application/json
+
+{
+  "name": "M1 Garand"
+}
+
+### Test AI Suggestion with token
+POST http://localhost:3000/ai/suggest
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoiZGVtb3VzZXJAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTcwNTg5MTIsImV4cCI6MTc5NzE0NTMxMn0.GqK-ZCvSuWM1M1ed-3atixIm2y5srMlgsqd4yjVH0tw
+
+{
+  "name": "M1 Garand"
+}
