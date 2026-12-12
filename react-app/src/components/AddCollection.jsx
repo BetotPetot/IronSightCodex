@@ -13,6 +13,8 @@ function AddCollection({ onAddCollection }) {
     const [imageFile, setImageFile] = useState(null)
     const [imagePreview, setImagePreview] = useState('')
     const [errors, setErrors] = useState({})
+    const [isSuggesting, setIsSuggesting] = useState(false)
+    const [suggestError, setSuggestError] = useState('')
 
     function validateField(name, value) {
         if (typeof value === 'string' && !value.trim()) {
@@ -41,6 +43,65 @@ function AddCollection({ onAddCollection }) {
             ...previousErrors,
             [name]: validateField(name, value),
         }))
+    }
+
+    async function handleSuggest() {
+        if (!formData.name.trim()) {
+            setSuggestError('Please enter a collection name first.')
+            return
+        }
+
+        setIsSuggesting(true)
+        setSuggestError('')
+
+        try {
+            const response = await fetch('http://localhost:3000/ai/suggest', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${sessionStorage.getItem('accessToken')}`,
+
+                },
+                body: JSON.stringify({
+                    name: formData.name.trim(),
+                }),
+            })
+
+            if (!response.ok) {
+                throw new Error('Failed to generate AI suggestion.')
+            }
+
+            const suggestion = await response.json()
+
+            const validCategories = [
+                'Rifle',
+                'Handgun',
+                'Shotgun',
+                'Other',
+            ]
+
+            setFormData((previousData) => ({
+                ...previousData,
+                origin: suggestion.origin || '',
+                category: validCategories.includes(suggestion.category)
+                    ? suggestion.category
+                    : 'Other',
+                description: suggestion.description || '',
+            }))
+
+            setErrors((previousErrors) => ({
+                ...previousErrors,
+                origin: '',
+                category: '',
+                description: '',
+            }))
+        } catch (error) {
+            setSuggestError(
+                error.message || 'Unable to generate AI suggestion.',
+            )
+        } finally {
+            setIsSuggesting(false)
+        }
     }
 
     function handleCancel() {
@@ -124,6 +185,21 @@ function AddCollection({ onAddCollection }) {
                     {errors.name && (
                         <small id="name-error" className="field-error">
                             {errors.name}
+                        </small>
+                    )}
+
+                    <button
+                        type="button"
+                        className="button button-secondary"
+                        onClick={handleSuggest}
+                        disabled={isSuggesting}
+                    >
+                        {isSuggesting ? 'GENERATING...' : 'AI SUGGESTION'}
+                    </button>
+
+                    {suggestError && (
+                        <small className="field-error">
+                            {suggestError}
                         </small>
                     )}
                 </div>

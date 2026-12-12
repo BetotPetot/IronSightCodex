@@ -16,8 +16,8 @@ POST http://localhost:3000/auth/login
 Content-Type: application/json
 
 {
-  "email": "testuser@example.com",
-  "password": "Password123"
+  "email": "demouser@example.com",
+  "password": "demouser123"
 }
 
 ### Post Without Header Authorization
